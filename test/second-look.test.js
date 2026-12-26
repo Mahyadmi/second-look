@@ -8,6 +8,7 @@ import { analyse } from '../src/analyse.js';
 import { isMsg, parseMsg, rtfToBody, unpackRtf } from '../src/msg.js';
 import { disguises, plainWords, randomFiller } from '../src/disguise.js';
 import { TRAINING, score, shuffle } from '../web/training.js';
+import { batchCsv, batchTicket, campaigns, ranked } from '../src/batch.js';
 import { RULES } from '../src/rules.js';
 import { actions, helpdeskLink, indicatorsCsv, priority, reply, ticket } from '../src/report.js';
 
@@ -247,4 +248,40 @@ test('helpdesk link carries the ticket after the #, so no server sees it', async
   assert.equal(given.get('impact'), 'High');
   assert.equal(given.get('category'), 'Security');
   assert.equal(given.get('details'), ticket(r, 'password'));
+});
+
+const entries = (names) => Promise.all(names.map(async (name) => ({ name, result: await analyse(sample(name), own) })));
+const entry = async (name, raw) => ({ name, result: await analyse(raw, own) });
+
+test('several reports: groups one attack through a chain of clues, and leaves others out', async () => {
+  const all = await entries(['normal-newsletter', 'password-expiry', 'manager-favour', 'mailbox-full', 'password-expiry-2', 'parcel-fee']);
+  const found = campaigns(all, own.ownDomains);
+  assert.equal(found.length, 1);
+  assert.deepEqual(found[0].emails.map((e) => e.name).sort(), ['mailbox-full', 'password-expiry', 'password-expiry-2']);
+  assert.deepEqual(found[0].links.map((l) => [l.kind, l.value, l.count])[0], ['link site', 'signin-portal.top', 3]);
+  assert.equal(ranked(all).at(-1).name, 'normal-newsletter');
+});
+test('several reports: a shared service or your own domain never links two emails', async () => {
+  const bad = (from, link) => mail(`From: PayPal <${from}>\nSubject: Final notice\nContent-Type: text/html`, `<a href="${link}">Verify your account within 24 hours</a>`);
+  const all = [await entry('a', bad('one@gmail.com', 'https://bit.ly/a')), await entry('b', bad('two@gmail.com', 'https://bit.ly/b')), await entry('c', bad('x@larkfield.example', 'https://a.web.app/')), await entry('d', bad('y@larkfield.example', 'https://b.web.app/'))];
+  assert.ok(all.every((e) => e.result.level.id !== 'low'));
+  assert.deepEqual(campaigns(all, own.ownDomains), []);
+});
+test('several reports: genuine emails from one sender are not called an attack', async () => {
+  assert.deepEqual(campaigns(await entries(['normal-newsletter', 'normal-newsletter', 'genuine-order']), own.ownDomains), []);
+});
+test('several reports: the ticket is safe to paste and names who received the attack', async () => {
+  const all = await entries(['password-expiry', 'password-expiry-2', 'mailbox-full']);
+  const text = batchTicket(all, own.ownDomains);
+  assert.match(text, /Attack 1: 3 emails/);
+  for (const who of ['priya.shah', 'marcus.bell', 'ella.novak']) assert.ok(text.includes(`${who}@larkfield.example`));
+  assert.doesNotMatch(text, /https?:\/\/|signin-portal\.top|larkfie1d\.example/);
+  assert.match(batchCsv(all), /"link domain","larkfield.example.signin-portal.top",3/);
+});
+test('several reports: 300 emails are grouped quickly', async () => {
+  const one = await analyse(sample('password-expiry'), own);
+  const all = Array.from({ length: 300 }, (_, i) => ({ name: String(i), result: one }));
+  const start = performance.now();
+  assert.equal(campaigns(all)[0].emails.length, 300);
+  assert.ok(performance.now() - start < 1500);
 });

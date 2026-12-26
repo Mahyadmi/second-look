@@ -2,11 +2,9 @@
 
 **An email safety checker for IT support.** Someone reports an email they are unsure about. Second Look finds the warning signs, explains each one in plain English, and writes the ticket note and the reply to the user.
 
-![The Second Look welcome screen](docs/screenshot.png)
+![Demo: a suspicious email is checked and becomes a helpdesk ticket](docs/demo.gif)
 
-![A result, with each warning sign numbered in the email and explained](docs/result.png)
-
-**Live demo: [mahyad.uk/second-look](https://mahyad.uk/second-look/)**
+**[Live demo](https://mahyad.uk/second-look/)** · **[How it was built and tested](https://mahyad.uk/second-look/how-it-was-built/)**
 
 ## What it does
 
@@ -16,6 +14,7 @@
 - Writes a ticket note with every address made unclickable, a reply to the user, and a CSV of indicators.
 - Spots imitations of your own company's domain as well as well-known brands.
 - Sees through disguised text: invisible characters, look-alike letters, decorative letters and random filler.
+- Opens many reports together, ranks them by risk and groups the ones that share a sender, link site or attachment, so one attack becomes one ticket.
 - Includes a staff training test: ten emails, some genuine and some scams, with a reason after each answer and a score at the end.
 - Opens the ticket ready-filled in [Patchbay](https://github.com/Mahyadmi/patchbay), my helpdesk project. The text stays in the browser until someone raises the ticket.
 - Works offline after the first visit, and can be installed like an app.
@@ -69,6 +68,7 @@ The command also accepts `--json`, `--csv` and `--reply`. Its exit code is 0 for
 | `src/links.js` | Finds links and where they really go |
 | `src/rules.js` | The 42 checks, one small object each |
 | `src/analyse.js` | Runs the checks and works out the score |
+| `src/batch.js` | Compares many emails and groups the ones from one attack |
 | `src/report.js` | Ticket, reply, next steps and indicators |
 | `web/` | The page |
 | `web/training.js` | The ten training emails, their answers and the scoring |
@@ -87,6 +87,10 @@ The welcome page, training test and results were checked with axe-core against W
 - It does not visit links or look up domains, because that could alert the sender or leak private data.
 - Wording checks cover English, German, French, Spanish, Portuguese and Dutch.
 - In older `.msg` files that are not Unicode, text in some languages, such as Japanese, may not display correctly.
+
+## About
+
+A portfolio project by [Mahyad Mirzabagheri](https://mahyad.uk/), built with an AI coding assistant.
 
 ## Licence
 
