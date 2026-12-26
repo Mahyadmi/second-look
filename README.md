@@ -1,10 +1,12 @@
-# Hookline
+# Second Look
 
-**A phishing email triage tool for IT support.** Open an email that a user has reported. Hookline marks what is wrong with it, explains each sign in plain English, and writes the ticket note and the reply to the user.
+**An email safety checker for IT support.** Someone reports an email they are unsure about. Second Look finds the warning signs, explains each one in plain English, and writes the ticket note and the reply to the user.
 
-![Hookline showing a fake password expiry email with its warning signs numbered](docs/screenshot.png)
+![The Second Look welcome screen](docs/screenshot.png)
 
-**Live demo: [mahyad.uk/hookline](https://mahyad.uk/hookline/)**
+![A result, with each warning sign numbered in the email and explained](docs/result.png)
+
+**Live demo: [mahyad.uk/second-look](https://mahyad.uk/second-look/)**
 
 ## What it does
 

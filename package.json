@@ -1,9 +1,9 @@
 {
-  "name": "hookline",
+  "name": "second-look",
   "version": "1.0.0",
   "description": "Phishing email triage for IT support: explains what is wrong with a reported email and writes the ticket.",
   "type": "module",
-  "bin": { "hookline": "cli.js" },
+  "bin": { "second-look": "cli.js" },
   "scripts": {
     "test": "node --test",
     "start": "node serve.js",

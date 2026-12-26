@@ -1,4 +1,4 @@
-// Measures Hookline on real emails.
+// Measures Second Look on real emails.
 //   node eval/run.js <folder of phishing .eml> <folder of normal emails> [tune|test]
 // Files are split in half by a hash of their name, so the halves never change.
 import { readFileSync, readdirSync, statSync } from 'node:fs';

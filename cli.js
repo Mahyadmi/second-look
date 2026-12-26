@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// hookline message.eml or message.msg [--own larkfield.example] [--event clicked] [--json | --csv | --reply]
+// second-look message.eml or message.msg [--own larkfield.example] [--event clicked] [--json | --csv | --reply]
 import { readFileSync } from 'node:fs';
 import { analyse } from './src/analyse.js';
 import { EVENTS, indicatorsCsv, reply, ticket } from './src/report.js';
@@ -11,7 +11,7 @@ const event = value('--event') || 'none';
 const file = args.find((a) => !a.startsWith('--'));
 
 if (!file || !(event in EVENTS)) {
-  console.error(`Usage: hookline <message.eml or .msg> [--own yourcompany.com] [--event ${Object.keys(EVENTS).join('|')}] [--json | --csv | --reply]`);
+  console.error(`Usage: second-look <message.eml or .msg> [--own yourcompany.com] [--event ${Object.keys(EVENTS).join('|')}] [--json | --csv | --reply]`);
   process.exit(64);
 }
 let bytes;
