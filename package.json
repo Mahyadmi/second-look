@@ -1,0 +1,15 @@
+{
+  "name": "hookline",
+  "version": "1.0.0",
+  "description": "Phishing email triage for IT support: explains what is wrong with a reported email and writes the ticket.",
+  "type": "module",
+  "bin": { "hookline": "cli.js" },
+  "scripts": {
+    "test": "node --test",
+    "start": "node serve.js",
+    "eval": "node eval/run.js"
+  },
+  "engines": { "node": ">=20" },
+  "author": "Mahyad Mirzabagheri",
+  "license": "MIT"
+}

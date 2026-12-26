@@ -1,0 +1,1 @@
+outlook.msg is attachmentFiles.msg from https://github.com/HiraokaHyperTools/msgreader, used unchanged under the Apache License 2.0 (LICENSE-msgreader).
