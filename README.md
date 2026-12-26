@@ -16,7 +16,8 @@
 - Writes a ticket note with every address made unclickable, a reply to the user, and a CSV of indicators.
 - Spots imitations of your own company's domain as well as well-known brands.
 - Sees through disguised text: invisible characters, look-alike letters, decorative letters and random filler.
-- Has a practice mode for staff training, which hides the answer until you have chosen.
+- Includes a staff training test: ten emails, some genuine and some scams, with a reason after each answer and a score at the end.
+- Works offline after the first visit, and can be installed like an app.
 
 ## Private by design
 
@@ -69,9 +70,15 @@ The command also accepts `--json`, `--csv` and `--reply`. Its exit code is 0 for
 | `src/analyse.js` | Runs the checks and works out the score |
 | `src/report.js` | Ticket, reply, next steps and indicators |
 | `web/` | The page |
+| `web/training.js` | The ten training emails, their answers and the scoring |
+| `sw.js` | Keeps a copy of the app for offline use |
 | `eval/` | The measurement script |
 
 It is plain JavaScript with no dependencies. The sample emails are invented. The Outlook reader was checked against 57 real `.msg` files: every attachment matched the output of the independent `olefile` library.
+
+## Accessibility
+
+The welcome page, training test and results were checked with axe-core against WCAG 2.2 A and AA rules in light and dark mode, with no problems found. Automatic checks cannot find everything, so this is not a full audit. The typeface, Atkinson Hyperlegible, keeps 1, l, I, 0 and O easy to tell apart, which matters when you read a suspicious address.
 
 ## Limits
 

@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { decodeWords, parseAddress, parseEmail } from '../src/mime.js';
 import { editDistance, lookalikeOf, mainDomain, defang } from '../src/domains.js';
 import { claimedHost, decodePunycode, findLinks, htmlToText, unwrapLink } from '../src/links.js';
 import { analyse } from '../src/analyse.js';
 import { isMsg, parseMsg, rtfToBody, unpackRtf } from '../src/msg.js';
 import { disguises, plainWords, randomFiller } from '../src/disguise.js';
+import { TRAINING, score, shuffle } from '../web/training.js';
 import { RULES } from '../src/rules.js';
 import { actions, indicatorsCsv, priority, reply, ticket } from '../src/report.js';
 
@@ -208,4 +209,30 @@ test('long hostile input finishes quickly', async () => {
 test('every rule explains itself', () => {
   assert.equal(new Set(RULES.map((r) => r.id)).size, RULES.length);
   for (const r of RULES) { assert.ok(r.title && r.why && r.points > 0, r.id); assert.match(r.technique, /^T\d{4}(\.\d{3})?$/); }
+});
+
+test('training: the engine agrees with the hand-written answer for all ten emails', async () => {
+  assert.equal(TRAINING.length, 10);
+  assert.equal(new Set(TRAINING.map((t) => t.name)).size, 10);
+  for (const t of TRAINING) {
+    const r = await analyse(sample(t.name), own);
+    assert.equal(r.level.id, t.real ? 'low' : 'high', t.name);
+  }
+});
+test('training: the score tells missed scams and false alarms apart', () => {
+  const a = (real, said) => ({ real, said });
+  assert.deepEqual({ ...score([a(true, true), a(false, false)]), advice: '' }, { right: 2, fooled: 0, tooCareful: 0, advice: '' });
+  assert.match(score([a(false, true), a(true, false)]).advice, /trusted 1 scam\./);
+  assert.match(score([a(true, false), a(true, false)]).advice, /2 genuine emails.*safer mistake/);
+});
+test('training: shuffling keeps every email', () => {
+  const out = shuffle(TRAINING, () => 0.3);
+  assert.notDeepEqual(out, TRAINING);
+  assert.deepEqual(new Set(out), new Set(TRAINING));
+});
+test('offline: every file the page needs is on the saved list', () => {
+  const list = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  for (const folder of ['src', 'samples', 'web', 'web/fonts']) {
+    for (const f of readdirSync(new URL(`../${folder}/`, import.meta.url))) if (/\.(js|css|svg|woff2|eml|png)$/.test(f)) assert.ok(list.includes(`'${folder}/${f}'`), `${folder}/${f}`);
+  }
 });
