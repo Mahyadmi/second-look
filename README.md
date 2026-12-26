@@ -17,6 +17,7 @@
 - Spots imitations of your own company's domain as well as well-known brands.
 - Sees through disguised text: invisible characters, look-alike letters, decorative letters and random filler.
 - Includes a staff training test: ten emails, some genuine and some scams, with a reason after each answer and a score at the end.
+- Opens the ticket ready-filled in [Patchbay](https://github.com/Mahyadmi/patchbay), my helpdesk project. The text stays in the browser until someone raises the ticket.
 - Works offline after the first visit, and can be installed like an app.
 
 ## Private by design

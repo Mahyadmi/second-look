@@ -9,7 +9,7 @@ import { isMsg, parseMsg, rtfToBody, unpackRtf } from '../src/msg.js';
 import { disguises, plainWords, randomFiller } from '../src/disguise.js';
 import { TRAINING, score, shuffle } from '../web/training.js';
 import { RULES } from '../src/rules.js';
-import { actions, indicatorsCsv, priority, reply, ticket } from '../src/report.js';
+import { actions, helpdeskLink, indicatorsCsv, priority, reply, ticket } from '../src/report.js';
 
 const own = { ownDomains: ['larkfield.example'] };
 const sample = (n) => readFileSync(new URL(`../samples/${n}.eml`, import.meta.url));
@@ -235,4 +235,16 @@ test('offline: every file the page needs is on the saved list', () => {
   for (const folder of ['src', 'samples', 'web', 'web/fonts']) {
     for (const f of readdirSync(new URL(`../${folder}/`, import.meta.url))) if (/\.(js|css|svg|woff2|eml|png)$/.test(f)) assert.ok(list.includes(`'${folder}/${f}'`), `${folder}/${f}`);
   }
+});
+
+test('helpdesk link carries the ticket after the #, so no server sees it', async () => {
+  const r = await analyse(sample('password-expiry'), own);
+  const url = new URL(helpdeskLink(r, 'password', 'https://desk.example'));
+  assert.equal(url.pathname + url.search, '/tickets/new');
+  const given = new URLSearchParams(url.hash.slice('#ticket&'.length));
+  assert.equal(given.get('title'), 'Reported email: Action required: your password expires today');
+  assert.equal(given.get('urgency'), 'High');
+  assert.equal(given.get('impact'), 'High');
+  assert.equal(given.get('category'), 'Security');
+  assert.equal(given.get('details'), ticket(r, 'password'));
 });
